@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rincian kebo Mete Farm</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 15px;
+            background-color: #f0f2f5;
+            color: #333;
+            box-sizing: border-box;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 800;
+            color: #222;
+            line-height: 1.2;
+        }
+
+        .btn-settings {
+            background-color: #f0f2f5;
+            color: #555;
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .form-group input {
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background-color: #fefefe;
+            -webkit-appearance: none;
+        }
+
+        .form-group input:focus {
+            border-color: #28a745;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+        }
+
+        .btn-add {
+            background-color: #28a745;
+            color: #fff;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        .btn-add:active {
+            background-color: #218838;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #eee;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: center;
+            font-size: 14px;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #666;
+        }
+
+        tfoot tr {
+            font-weight: bold;
+            background-color: #fefefe;
+        }
+        
+        tfoot td {
+            border-top: 2px solid #eee;
+            color: #222;
+        }
+
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0,0,0,0.6); 
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 20% auto;
+            padding: 25px;
+            border-radius: 12px;
+            width: 85%;
+            max-width: 320px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .modal-content h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .modal-action-btn {
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .btn-download-log { background-color: #007bff; color: white; }
+        .btn-reset { background-color: #dc3545; color: white; }
+        .btn-close { background-color: #6c757d; color: white; margin-top: 10px; margin-bottom: 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Rincian kebo<br>Mete Farm</h1>
+        <button class="btn-settings" onclick="bukaModal()">⚙ Pengaturan</button>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label for="jumlahMasuk">Jumlah Masuk</label>
+            <input type="number" id="jumlahMasuk" placeholder="Contoh: 5" inputmode="numeric" min="1">
+        </div>
+        <div class="form-group">
+            <label for="hargaSatuan">Harga Satuan (Rp)</label>
+            <!-- Diubah: Ditambahkan event onchange/oninput agar perubahan harga langsung tersimpan -->
+            <input type="number" id="hargaSatuan" placeholder="Contoh: 50000" inputmode="numeric" min="0" oninput="simpanHargaSatuan()">
+        </div>
+        <button class="btn-add" onclick="tambahData()">Tambah Data</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>Jumlah</th>
+                <th>Total (Rp)</th>
+            </tr>
+        </thead>
+        <tbody id="tabelBody"></tbody>
+        <tfoot>
+            <tr>
+                <td><strong>TOTAL</strong></td>
+                <td id="totalBarangMasuk">0</td>
+                <td id="totalUang">Rp 0</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<div id="modalPengaturan" class="modal">
+    <div class="modal-content">
+        <h3>Pengaturan</h3>
+        <button class="modal-action-btn btn-download-log" onclick="downloadLogFull()">📥 Download Log (.txt)</button>
+        <button class="modal-action-btn btn-reset" onclick="resetData()">🗑 Reset Halaman</button>
+        <button class="modal-action-btn btn-close" onclick="tutupModal()">Tutup</button>
+    </div>
+</div>
+
+<script>
+    let dataTransaksi = [];
+    let totalJumlahMasuk = 0;
+    let totalUangDidapat = 0;
+
+    // FUNGSI UTAMA: Berjalan otomatis saat halaman pertama kali dibuka
+    window.onload = function() {
+        // 1. Muat harga satuan yang tersimpan sebelumnya di browser
+        const hargaTersimpan = localStorage.getItem('keboHargaSatuan');
+        if (hargaTersimpan) {
+            document.getElementById('hargaSatuan').value = hargaTersimpan;
+        }
+
+        // 2. Muat riwayat transaksi jika ada
+        if (localStorage.getItem('keboData')) {
+            dataTransaksi = JSON.parse(localStorage.getItem('keboData'));
+            renderTabel();
+            hitungUlangTotal();
+        }
+    }
+
+    // Menyimpan harga satuan secara otomatis ke memori HP
+    function simpanHargaSatuan() {
+        const harga = document.getElementById('hargaSatuan').value;
+        localStorage.setItem('keboHargaSatuan', harga);
+    }
+
+    function formatRupiah(nominal) {
+        return 'Rp ' + Number(nominal).toLocaleString('id-ID');
+    }
+
+    function bukaModal() {
+        document.getElementById('modalPengaturan').style.display = 'block';
+    }
+
+    function tutupModal() {
+        document.getElementById('modalPengaturan').style.display = 'none';
+    }
+
+    function tambahData() {
+        const inputJumlah = document.getElementById('jumlahMasuk');
+        const inputHarga = document.getElementById('hargaSatuan');
+
+        const jumlah = parseFloat(inputJumlah.value);
+        const harga = parseFloat(inputHarga.value);
+
+        if (isNaN(jumlah) || jumlah <= 0 || isNaN(harga) || harga < 0) {
+            alert('Harap isi jumlah dan harga dengan angka valid.');
+            return;
+        }
+
+        // Simpan harga satuan terbaru jika ada perubahan saat menekan Tambah
+        simpanHargaSatuan();
+
+        const totalHarga = jumlah * harga;
+
+        const sekarang = new Date();
+        const tanggalStr = sekarang.toLocaleDateString('id-ID', {day: '2-digit', month: '2-digit'}) + ' ' + 
+                           sekarang.toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'});
+
+        const dataBaru = {
+            tanggal: tanggalStr,
+            jumlah: jumlah,
+            hargaSatuan: harga,
+            total: totalHarga
+        };
+        
+        dataTransaksi.push(dataBaru);
+        localStorage.setItem('keboData', JSON.stringify(dataTransaksi));
+
+        tambahBarisTabel(dataBaru);
+        hitungUlangTotal();
+
+        // Bersihkan HANYA kolom Jumlah Masuk (Harga Satuan Tetap Tersimpan)
+        inputJumlah.value = '';
+        inputJumlah.focus();
+    }
+
+    function tambahBarisTabel(data) {
+        const tbody = document.getElementById('tabelBody');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${data.tanggal}</td>
+            <td>${data.jumlah}</td>
+            <td>${formatRupiah(data.total)}</td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function renderTabel() {
+        const tbody = document.getElementById('tabelBody');
+        tbody.innerHTML = '';
+        dataTransaksi.forEach(data => tambahBarisTabel(data));
+    }
+
+    function hitungUlangTotal() {
+        totalJumlahMasuk = 0;
+        totalUangDidapat = 0;
+        dataTransaksi.forEach(item => {
+            totalJumlahMasuk += item.jumlah;
+            totalUangDidapat += item.total;
+        });
+        document.getElementById('totalBarangMasuk').innerText = totalJumlahMasuk;
+        document.getElementById('totalUang').innerText = formatRupiah(totalUangDidapat);
+    }
+
+    function downloadLogFull() {
+        if (dataTransaksi.length === 0) {
+            alert("Belum ada data untuk didownload.");
+            return;
+        }
+
+        let isiTxt = `=== LOG TRANSAKSI METE FARM ===\n`;
+        isiTxt += `Diunduh pada: ${new Date().toLocaleString('id-ID')}\n`;
+        isiTxt += `--------------------------------------------------\n`;
+        isiTxt += `Tanggal      | Jumlah | Harga Satuan | Total\n`;
+        isiTxt += `--------------------------------------------------\n`;
+
+        dataTransaksi.forEach(item => {
+            const tgl = item.tanggal.padEnd(12);
+            const jml = item.jumlah.toString().padEnd(6);
+            const hrg = item.hargaSatuan.toLocaleString('id-ID').padEnd(12);
+            const tot = item.total.toLocaleString('id-ID');
+            isiTxt += `${tgl} | ${jml} | Rp ${hrg} | Rp ${tot}\n`;
+        });
+
+        isiTxt += `--------------------------------------------------\n`;
+        isiTxt += `GRAND TOTAL  | ${totalJumlahMasuk.toString().padEnd(6)} |              | ${formatRupiah(totalUangDidapat)}\n`;
+        isiTxt += `==================================================\n`;
+
+        const blob = new Blob([isiTxt], { type: 'text/plain;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        
+        const ts = new Date().toISOString().slice(0,10);
+        link.download = `log_kebo_mete_farm_${ts}.txt`;
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        tutupModal();
+    }
+
+    function resetData() {
+        if (dataTransaksi.length === 0) {
+            tutupModal();
+            return;
+        }
+
+        if (confirm('Apakah Anda yakin ingin menghapus data tabel? (Harga Satuan yang tersimpan tidak akan terhapus)')) {
+            dataTransaksi = [];
+            localStorage.removeItem('keboData');
+            
+            renderTabel();
+            hitungUlangTotal();
+            tutupModal();
+        }
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('modalPengaturan');
+        if (event.target == modal) {
+            tutupModal();
+        }
+    }
+</script>
+
+</body>
+</html>
