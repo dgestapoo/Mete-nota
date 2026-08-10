@@ -1,0 +1,27 @@
+name: Kompilasi HTML ke APK
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Convert HTML to APK
+        uses: darkshredder/web-to-app-action@main
+        with:
+          build-folder-path: "."       # Menggunakan titik karena index.html Anda ada di luar/root
+          app-name: "MeteNota"
+          output-folder-path: "output"
+
+      - name: Upload APK ke Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aplikasi-Android-APK
+          path: output/*.apk
