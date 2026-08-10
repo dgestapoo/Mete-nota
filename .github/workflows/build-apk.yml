@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   build:
@@ -13,15 +14,26 @@ jobs:
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      - name: Convert HTML to APK
-        uses: darkshredder/web-to-app-action@main
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
         with:
-          build-folder-path: "."       # Menggunakan titik karena index.html Anda ada di luar/root
-          app-name: "MeteNota"
-          output-folder-path: "output"
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Install Cordova dan Build APK
+        run: |
+          npm install -g cordova
+          cordova create template_app com.metenota.app MeteNota
+          cd template_app
+          cordova platform add android
+          rm -rf www/*
+          cp -r ../index.html www/
+          # Jika Anda memiliki file CSS/JS lain di halaman utama, perintah di bawah akan menyalinnya otomatis
+          find .. -maxdepth 1 -name "*.css" -o -name "*.js" | xargs -I {} cp {} www/
+          cordova build android --release
 
       - name: Upload APK ke Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: Aplikasi-Android-APK
-          path: output/*.apk
+          path: template_app/platforms/android/app/build/outputs/apk/release/*.apk
